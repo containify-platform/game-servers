@@ -3,8 +3,9 @@
 Containify delivers players' traffic to replicas over IPv6, so a server bound
 to 0.0.0.0 never sees it. This listens on [::]:port (IPv6 only, so it doesn't
 clash with the server's IPv4 socket) and forwards each player to
-127.0.0.1:port from a socket of their own, so the server can tell players
-apart. The server sees every player as 127.0.0.1.
+127.0.0.1:port from a socket of their own, bound to a loopback address made
+from the player's IPv4 address (Containify's ingress embeds it in the last 32
+bits): a.b.c.d is seen as 127.b.c.d, so per-IP limits and bans keep working.
 
     python3 relay.py --udp 2456,2457 --tcp 28016
 """
@@ -15,6 +16,18 @@ import socket
 import time
 
 UDP_IDLE = 180
+
+
+def loopback_for(addr: tuple) -> str:
+    """127.b.c.d for a player at a.b.c.d (the last 32 bits of their IPv6 address)."""
+    try:
+        packed = socket.inet_pton(socket.AF_INET6, addr[0].split("%")[0])
+    except OSError:
+        return "127.0.0.1"
+    b, c, d = packed[13], packed[14], packed[15]
+    if (b, c, d) in ((0, 0, 0), (255, 255, 255)):
+        return "127.0.0.1"
+    return f"127.{b}.{c}.{d}"
 
 
 class UdpRelay:
@@ -38,6 +51,10 @@ class UdpRelay:
             if peer is None:
                 upstream = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
                 upstream.setblocking(False)
+                try:
+                    upstream.bind((loopback_for(addr), 0))
+                except OSError:
+                    pass
                 upstream.connect(("127.0.0.1", self.port))
                 self.loop.add_reader(upstream, self.from_server, addr, upstream)
                 sock = upstream
@@ -83,7 +100,8 @@ async def pipe(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> No
 def tcp_handler(port: int):
     async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         try:
-            up_reader, up_writer = await asyncio.open_connection("127.0.0.1", port)
+            peer = writer.get_extra_info("peername")
+            up_reader, up_writer = await asyncio.open_connection("127.0.0.1", port, local_addr=(loopback_for(peer), 0))
         except OSError:
             writer.close()
             return

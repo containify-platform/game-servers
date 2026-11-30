@@ -41,9 +41,11 @@ the `steam` user.
 ## IPv6
 
 Containify reaches replicas over IPv6, so a server has to listen on `::`.
-Valheim, Palworld and CS2 do. A game that binds IPv4 only can set `RELAY_UDP` /
-`RELAY_TCP` (comma-separated ports) in its script: [relay.py](relay.py) then
-forwards IPv6 on those ports to 127.0.0.1, one upstream socket per player.
+Valheim and Palworld do (Palworld with `-multihome=::`). Rust binds IPv4
+only, so its script sets `RELAY_UDP` / `RELAY_TCP` (comma-separated ports), and
+[relay.py](relay.py) forwards IPv6 on those ports to 127.0.0.1, one upstream
+socket per player. Each player's socket is bound to 127.b.c.d for a player at
+a.b.c.d, so the server can still tell players' addresses apart.
 
 ## Adding a game
 

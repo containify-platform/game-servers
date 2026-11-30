@@ -79,10 +79,13 @@ install() {
 	mapfile -t args < <(dd_args)
 	if [ -n "${VALIDATE:-}" ]; then args+=(-validate); fi
 	# One line per file is a lot of log; show progress every 10% instead.
-	local next=0 line pct
+	local next=0 last=0 line pct
 	DepotDownloader "${args[@]}" -dir "$INSTALL_DIR" | while IFS= read -r line; do
 		if [[ "$line" =~ ^\ *([0-9]+)(\.[0-9]+)?%\  ]]; then
 			pct="${BASH_REMATCH[1]}"
+			# Each depot counts from 0% again.
+			if [ "$pct" -lt "$last" ]; then next=0; fi
+			last="$pct"
 			if [ "$pct" -ge "$next" ]; then
 				log "$pct% downloaded"
 				next=$((pct - pct % 10 + 10))

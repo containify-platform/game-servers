@@ -7,6 +7,9 @@
 # Oxide/uMod after every update), EXTRA_ARGS (more +convar value pairs).
 APP_ID=258550
 STOP_TIMEOUT=120
+# Rust only binds IPv4 (+server.ip :: doesn't bind, and WebRCON throws on it).
+RELAY_UDP="${PORT:-28015}"
+RELAY_TCP="${RCON_PORT:-28016}"
 
 game_installed() {
 	# An update replaces the game's assemblies, so Oxide goes back on top.
