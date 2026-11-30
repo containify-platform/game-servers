@@ -44,7 +44,7 @@ source "/opt/game-server/games/$GAME.sh"
 APP_OS="${APP_OS:-linux}"
 
 dd_args() {
-	local args=(-app "$APP_ID" -os "$APP_OS" -osarch 64 -branch "${STEAM_BRANCH:-public}" -max-downloads "${DOWNLOAD_CONCURRENCY:-16}")
+	local args=(-app "$APP_ID" -os "$APP_OS" -osarch 64 -branch "${STEAM_BRANCH:-public}" -max-downloads "${DOWNLOAD_CONCURRENCY:-8}")
 	if [ -n "${STEAM_BRANCH_PASSWORD:-}" ]; then args+=(-branchpassword "$STEAM_BRANCH_PASSWORD"); fi
 	printf '%s\n' "${args[@]}"
 }
