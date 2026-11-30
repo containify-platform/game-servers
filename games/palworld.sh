@@ -1,7 +1,7 @@
 # shellcheck shell=bash disable=SC2034  # sourced by entrypoint.sh, which uses these
 # Palworld: https://docs.palworldgame.com/
 #
-# PORT (8211), PLAYERS, SERVER_NAME, SERVER_DESCRIPTION, SERVER_PASSWORD,
+# PORT (8211), QUERY_PORT (27015, the Steam query port), PLAYERS, SERVER_NAME, SERVER_DESCRIPTION, SERVER_PASSWORD,
 # ADMIN_PASSWORD, CROSSPLAY_PLATFORMS ("(Steam,Xbox,PS5,Mac)"), DIFFICULTY,
 # DEATH_PENALTY, EXP_RATE, and PAL_SETTINGS for anything else in
 # PalWorldSettings.ini ("Key=Value,Key=Value", values as the ini writes them).
@@ -74,7 +74,7 @@ EOF
 
 game_start() {
 	exec ./Pal/Binaries/Linux/PalServer-Linux-Shipping Pal \
-		-port="${PORT:-8211}" -players="${PLAYERS:-16}" \
+		-port="${PORT:-8211}" -queryport="${QUERY_PORT:-27015}" -players="${PLAYERS:-16}" \
 		-useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS
 }
 

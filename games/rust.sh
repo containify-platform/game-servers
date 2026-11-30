@@ -1,7 +1,8 @@
 # shellcheck shell=bash disable=SC2034  # sourced by entrypoint.sh, which uses these
 # Rust: https://wiki.facepunch.com/rust/Creating-a-server
 #
-# PORT (28015), RCON_PORT (28016, WebRCON), RCON_PASSWORD, SERVER_NAME,
+# PORT (28015), QUERY_PORT (28017, the Steam query port the server list
+# uses), RCON_PORT (28016, WebRCON), RCON_PASSWORD, SERVER_NAME,
 # SERVER_DESCRIPTION, SERVER_URL, SERVER_IMAGE (header image URL), WORLD_SIZE,
 # SEED, MAX_PLAYERS, SAVE_INTERVAL, IDENTITY ("containify"), OXIDE (1 installs
 # Oxide/uMod after every update), EXTRA_ARGS (more +convar value pairs).
@@ -30,7 +31,7 @@ game_configure() {
 
 game_start() {
 	local args=(-batchmode -nographics -logfile -
-		+server.ip 0.0.0.0 +server.port "${PORT:-28015}"
+		+server.ip 0.0.0.0 +server.port "${PORT:-28015}" +server.queryport "${QUERY_PORT:-28017}"
 		+rcon.ip 0.0.0.0 +rcon.port "${RCON_PORT:-28016}" +rcon.web 1
 		+rcon.password "${RCON_PASSWORD:?Set RCON_PASSWORD}"
 		+server.identity "${IDENTITY:-containify}"
