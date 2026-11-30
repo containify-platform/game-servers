@@ -101,17 +101,29 @@ install() {
 	find "$INSTALL_DIR" -type f \( ! -name '*.*' -o -name '*.so' -o -name '*.so.*' -o -name '*.sh' -o -name '*.x86_64' \) \
 		-not -path '*/.DepotDownloader/*' -exec chmod +x {} +
 	if [ -n "$want" ]; then echo "$want" >"$STATE"; else : >"$STATE"; fi
-	link_steamclient
 	if declare -F game_installed >/dev/null; then game_installed; fi
 }
 
-# Steam's API looks for steamclient.so in ~/.steam/sdk64; the app ships one.
+# Steam's API looks for steamclient.so in ~/.steam/sdk64. Most apps ship one;
+# for those that don't (CS2), it comes from the Steamworks SDK redist, app 1007.
+find_steamclient() {
+	find "$INSTALL_DIR" "$DATA_DIR/steamworks" -path '*64*' -name steamclient.so -print -quit 2>/dev/null || true
+}
+
+ensure_steamclient() {
+	[ -n "$(find_steamclient)" ] && return
+	log "Downloading the Steamworks SDK redist"
+	DepotDownloader -app 1007 -depot 1006 -os linux -osarch 64 -dir "$DATA_DIR/steamworks" | grep -vE '^ *[0-9.]+% |^Pre-allocating ' || true
+}
+
 link_steamclient() {
 	local so
-	so="$(find "$INSTALL_DIR" -path '*64*' -name steamclient.so -print -quit)"
+	so="$(find_steamclient)"
 	if [ -n "$so" ]; then
 		mkdir -p "$HOME/.steam/sdk64"
 		ln -sf "$so" "$HOME/.steam/sdk64/steamclient.so"
+	else
+		log "No steamclient.so found; the server may not reach Steam"
 	fi
 }
 
@@ -119,12 +131,17 @@ GAME_PID=""
 RELAY_PID=""
 
 start() {
+	ensure_steamclient
 	link_steamclient
 	if declare -F game_configure >/dev/null; then game_configure; fi
 	log "Starting $GAME"
 	(cd "$INSTALL_DIR" && game_start) &
 	GAME_PID=$!
-	if [ -n "${RELAY_UDP:-}${RELAY_TCP:-}" ] && [ -z "$RELAY_PID" ]; then
+	start_relay
+}
+
+start_relay() {
+	if [ -n "${RELAY_UDP:-}${RELAY_TCP:-}" ] && ! { [ -n "$RELAY_PID" ] && kill -0 "$RELAY_PID" 2>/dev/null; }; then
 		python3 /opt/game-server/relay.py --udp "${RELAY_UDP:-}" --tcp "${RELAY_TCP:-}" &
 		RELAY_PID=$!
 	fi
@@ -189,6 +206,10 @@ while true; do
 		log "$GAME exited ($code)"
 		[ -n "$RELAY_PID" ] && kill "$RELAY_PID" 2>/dev/null
 		exit "$code"
+	fi
+	if [ -n "$RELAY_PID" ] && ! kill -0 "$RELAY_PID" 2>/dev/null; then
+		log "The relay stopped; starting it again"
+		start_relay
 	fi
 	if [ -n "${BACKUP_PATHS:-}" ] && [ "${BACKUP_DAYS:-7}" -gt 0 ] && [ "$(date +%s)" -ge "$next_backup" ]; then
 		next_backup=$(($(date +%s) + 24 * 3600))
