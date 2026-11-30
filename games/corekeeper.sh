@@ -4,8 +4,8 @@
 # WORLD_NAME, WORLD_SEED (first start only), WORLD_MODE (Normal, Hard,
 # Creative, Casual), MAX_PLAYERS (8), PORT (direct connections and crossplay;
 # unset = Steam relay only), SERVER_PASSWORD (direct connections only; the Game
-# ID needs none), GAME_ID (15-28 characters, no Y, y, x, 0 or O; random when
-# unset, then kept), EXTRA_ARGS.
+# ID needs none), GAME_ID (15-28 characters, no Y, y, x, 0 or O; when unset,
+# one is made on first start and kept in $DATA_DIR/.gameid), EXTRA_ARGS.
 APP_ID=1963720
 BACKUP_PATHS="../saves"
 
@@ -17,7 +17,13 @@ game_start() {
 		-worldmode "${WORLD_MODE:-Normal}"
 		-maxplayers "${MAX_PLAYERS:-8}")
 	if [ -n "${WORLD_SEED:-}" ]; then args+=(-worldseed "$WORLD_SEED"); fi
-	if [ -n "${GAME_ID:-}" ]; then args+=(-gameid "$GAME_ID"); fi
+	# The server makes a new Game ID each start unless it's given one.
+	local id="${GAME_ID:-}"
+	if [ -z "$id" ]; then
+		[ -s "$DATA_DIR/.gameid" ] || tr -dc 'A-NP-Za-wz1-9' </dev/urandom | head -c 28 >"$DATA_DIR/.gameid"
+		id="$(cat "$DATA_DIR/.gameid")"
+	fi
+	args+=(-gameid "$id")
 	if [ -n "${PORT:-}" ]; then args+=(-port "$PORT"); fi
 	if [ -n "${SERVER_PASSWORD:-}" ]; then args+=(-password "$SERVER_PASSWORD"); fi
 	# shellcheck disable=SC2206
