@@ -73,8 +73,10 @@ EOF
 }
 
 game_start() {
+	# -multihome=:: binds [::] (dual-stack) instead of 0.0.0.0: Containify
+	# delivers players over IPv6.
 	exec ./Pal/Binaries/Linux/PalServer-Linux-Shipping Pal \
-		-port="${PORT:-8211}" -players="${PLAYERS:-16}" \
+		-port="${PORT:-8211}" -players="${PLAYERS:-16}" -multihome=:: \
 		-useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS
 }
 
