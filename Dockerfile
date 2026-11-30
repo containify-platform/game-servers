@@ -30,7 +30,7 @@ ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 \
 	UPDATE_CHECK_MINUTES=15 \
 	STEAM_BRANCH=public
 
-COPY entrypoint.sh relay.py /opt/game-server/
+COPY entrypoint.sh /opt/game-server/
 COPY games/ /opt/game-server/games/
 
 VOLUME /data

@@ -7,8 +7,7 @@
 #   $DATA_DIR/...         saves and config, wherever the game's script puts them
 #
 # A game script (games/<GAME>.sh) sets APP_ID and defines game_start, which runs
-# the server in the foreground. It may also set APP_OS (linux), RELAY_UDP and
-# RELAY_TCP (ports to relay from IPv6 to an IPv4-only server) and define
+# the server in the foreground. It may also set APP_OS (linux) and define
 # game_configure (before each start), game_warn <minutes> (players are told an
 # update is coming), game_stop <pid> (a graceful stop; SIGINT otherwise), and
 # set BACKUP_PATHS (relative to the install dir) for daily backups, with
@@ -128,7 +127,6 @@ link_steamclient() {
 }
 
 GAME_PID=""
-RELAY_PID=""
 
 start() {
 	ensure_steamclient
@@ -137,14 +135,6 @@ start() {
 	log "Starting $GAME"
 	(cd "$INSTALL_DIR" && game_start) &
 	GAME_PID=$!
-	start_relay
-}
-
-start_relay() {
-	if [ -n "${RELAY_UDP:-}${RELAY_TCP:-}" ] && ! { [ -n "$RELAY_PID" ] && kill -0 "$RELAY_PID" 2>/dev/null; }; then
-		python3 /opt/game-server/relay.py --udp "${RELAY_UDP:-}" --tcp "${RELAY_TCP:-}" &
-		RELAY_PID=$!
-	fi
 }
 
 stop() {
@@ -166,7 +156,6 @@ stop() {
 
 shutdown() {
 	stop
-	[ -n "$RELAY_PID" ] && kill "$RELAY_PID" 2>/dev/null
 	exit 0
 }
 trap shutdown TERM INT
@@ -204,12 +193,7 @@ while true; do
 		code=$?
 		set -e
 		log "$GAME exited ($code)"
-		[ -n "$RELAY_PID" ] && kill "$RELAY_PID" 2>/dev/null
 		exit "$code"
-	fi
-	if [ -n "$RELAY_PID" ] && ! kill -0 "$RELAY_PID" 2>/dev/null; then
-		log "The relay stopped; starting it again"
-		start_relay
 	fi
 	if [ -n "${BACKUP_PATHS:-}" ] && [ "${BACKUP_DAYS:-7}" -gt 0 ] && [ "$(date +%s)" -ge "$next_backup" ]; then
 		next_backup=$(($(date +%s) + 24 * 3600))
