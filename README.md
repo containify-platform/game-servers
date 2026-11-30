@@ -21,7 +21,6 @@ content.
 | `dst`        | 343050    | 10999/udp (one shard, no caves)                        |
 | `gmod`       | 4020      | 27015/udp game, 27015/tcp RCON (x86-64 branch)         |
 | `tf2`        | 232250    | 27015/udp game, 27015/tcp RCON                         |
-| `l4d2`       | 222860    | 27015/udp game, 27015/tcp RCON                         |
 
 ```sh
 docker run -d -e GAME=valheim -e SERVER_PASSWORD=change-me \
@@ -40,6 +39,9 @@ Each game's settings are listed at the top of its script in [games/](games/).
 | `STEAM_BRANCH`          | `public` (`x86-64` for gmod) | A beta branch, e.g. `staging`, with `STEAM_BRANCH_PASSWORD` if it has one. |
 | `VALIDATE`              | unset    | Set to check every installed file against Steam at start (slow), e.g. to remove mods. |
 | `DATA_DIR`              | `/data`  | The game installs to `$DATA_DIR/server`. |
+
+Servers must be 64-bit: Containify's microVM kernel doesn't run 32-bit
+binaries (which rules out Left 4 Dead 2's srcds, for one).
 
 The container starts as root only to hand `/data` to uid 1000, then runs as
 the `steam` user.

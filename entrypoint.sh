@@ -103,35 +103,27 @@ install() {
 	if declare -F game_installed >/dev/null; then game_installed; fi
 }
 
-# Steam's API looks for steamclient.so in ~/.steam/sdk64 (and 32-bit servers,
-# like Source 1's, in ~/.steam/sdk32). Most apps ship one; for those that
-# don't (CS2), it comes from the Steamworks SDK redist, app 1007.
+# Steam's API looks for steamclient.so in ~/.steam/sdk64. Most apps ship one;
+# for those that don't (CS2), it comes from the Steamworks SDK redist, app 1007.
 find_steamclient() {
-	local dirs=("$INSTALL_DIR" "$DATA_DIR/steamworks")
-	if [ "$1" = 64 ]; then
-		find "${dirs[@]}" -path '*64*' -name steamclient.so -print -quit 2>/dev/null || true
-	else
-		find "${dirs[@]}" -name steamclient.so ! -path '*64*' -print -quit 2>/dev/null || true
-	fi
+	find "$INSTALL_DIR" "$DATA_DIR/steamworks" -path '*64*' -name steamclient.so -print -quit 2>/dev/null || true
 }
 
 ensure_steamclient() {
-	[ -n "$(find_steamclient 64)" ] && return
+	[ -n "$(find_steamclient)" ] && return
 	log "Downloading the Steamworks SDK redist"
 	DepotDownloader -app 1007 -depot 1006 -os linux -osarch 64 -dir "$DATA_DIR/steamworks" | grep -vE '^ *[0-9.]+% |^Pre-allocating ' || true
 }
 
 link_steamclient() {
-	local bits so
-	for bits in 64 32; do
-		so="$(find_steamclient "$bits")"
-		if [ -n "$so" ]; then
-			mkdir -p "$HOME/.steam/sdk$bits"
-			ln -sf "$so" "$HOME/.steam/sdk$bits/steamclient.so"
-		elif [ "$bits" = 64 ]; then
-			log "No steamclient.so found; the server may not reach Steam"
-		fi
-	done
+	local so
+	so="$(find_steamclient)"
+	if [ -n "$so" ]; then
+		mkdir -p "$HOME/.steam/sdk64"
+		ln -sf "$so" "$HOME/.steam/sdk64/steamclient.so"
+	else
+		log "No steamclient.so found; the server may not reach Steam"
+	fi
 }
 
 GAME_PID=""

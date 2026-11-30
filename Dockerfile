@@ -6,12 +6,11 @@ FROM debian:trixie-slim
 ARG DEPOTDOWNLOADER_VERSION=3.4.0
 ARG DEPOTDOWNLOADER_SHA256=a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53
 
-RUN dpkg --add-architecture i386 \
-	&& apt-get update \
+RUN apt-get update \
 	&& apt-get install -y --no-install-recommends \
 		ca-certificates curl jq unzip procps tini gosu \
-		libatomic1 libpulse0 libc6:i386 lib32gcc-s1 lib32stdc++6 libsdl2-2.0-0 \
-		libcurl3t64-gnutls libcurl3t64-gnutls:i386 zlib1g:i386 libncurses6:i386 \
+		libatomic1 libpulse0 libsdl2-2.0-0 \
+		libcurl3t64-gnutls \
 		xvfb xauth libxi6 libxrandr2 libxcursor1 libglu1-mesa \
 		python3 \
 	&& rm -rf /var/lib/apt/lists/*
