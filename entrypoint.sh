@@ -110,12 +110,15 @@ find_steamclient() {
 }
 
 ensure_steamclient() {
+	# Windows servers (APP_OS=windows) get theirs from games/wine.sh.
+	[ "$APP_OS" = linux ] || return 0
 	[ -n "$(find_steamclient)" ] && return
 	log "Downloading the Steamworks SDK redist"
 	DepotDownloader -app 1007 -depot 1006 -os linux -osarch 64 -dir "$DATA_DIR/steamworks" | grep -vE '^ *[0-9.]+% |^Pre-allocating ' || true
 }
 
 link_steamclient() {
+	[ "$APP_OS" = linux ] || return 0
 	local so
 	so="$(find_steamclient)"
 	if [ -n "$so" ]; then
@@ -133,8 +136,13 @@ start() {
 	link_steamclient
 	if declare -F game_configure >/dev/null; then game_configure; fi
 	log "Starting $GAME"
+	# Its own process group (job control on), so a stop signal sent to the
+	# container's group (tini -g) reaches only this script, which stops the
+	# game gracefully, rather than killing the game and its helpers at once.
+	set -m
 	(cd "$INSTALL_DIR" && game_start) &
 	GAME_PID=$!
+	set +m
 }
 
 stop() {
