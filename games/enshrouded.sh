@@ -3,7 +3,8 @@
 #
 # SERVER_NAME, SERVER_PASSWORD (the "Friend" group's), ADMIN_PASSWORD (the
 # "Admin" group's), MAX_PLAYERS (16), PRESET (Default, Relaxed, Hard,
-# Survival), PORT (15636), QUERY_PORT (15637). enshrouded_server.json is
+# Survival), QUERY_PORT (15637: the game and the query share it).
+# enshrouded_server.json is
 # written from these at each start, keeping other keys. Saves are in
 # $DATA_DIR/server/savegame.
 APP_ID=2278520
@@ -23,12 +24,12 @@ cfg.update({
     "saveDirectory": "./savegame",
     "logDirectory": "./logs",
     "ip": "0.0.0.0",
-    "gamePort": int(env.get("PORT", "15636")),
     "queryPort": int(env.get("QUERY_PORT", "15637")),
     "slotCount": int(env.get("MAX_PLAYERS", "16")),
     "gameSettingsPreset": env.get("PRESET") or "Default",
 })
 cfg.pop("password", None)
+cfg.pop("gamePort", None)
 groups = []
 if env.get("ADMIN_PASSWORD"):
     groups.append({"name": "Admin", "password": env["ADMIN_PASSWORD"], "canKickBan": True,

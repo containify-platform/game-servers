@@ -21,6 +21,22 @@ content.
 | `dst`        | 343050    | 10999/udp (one shard, no caves)                        |
 | `gmod`       | 4020      | 27015/udp game, 27015/tcp RCON (x86-64 branch)         |
 | `tf2`        | 232250    | 27015/udp game, 27015/tcp RCON                         |
+| `soulmask`   | 3017300   | 8777/udp game, 27015/udp query                         |
+
+Windows-only servers run under Wine, in the `-wine` image
+(`ghcr.io/containify-platform/game-server:1-wine`):
+
+| `GAME`       | Steam app | Ports                                                  |
+| ------------ | --------- | ------------------------------------------------------ |
+| `vrising`    | 1829350   | 9876/udp game, 9877/udp query, 25575/tcp RCON          |
+| `arksa`      | 2430930   | 7777/udp game, 27020/tcp RCON                          |
+| `conan`      | 443030    | 7777-7778/udp game, 27015/udp query, 25575/tcp RCON    |
+| `enshrouded` | 2278520   | 15637/udp game and query                               |
+| `abiotic`    | 2857200   | 7777/udp game, 27015/udp query                         |
+
+The Wine prefix is `$DATA_DIR/wine`, made on the first start. Wine is
+Debian's 10.0, 64-bit only; every server gets an Xvfb display, and a stop
+sends the server a console Ctrl-C.
 
 ```sh
 docker run -d -e GAME=valheim -e SERVER_PASSWORD=change-me \
