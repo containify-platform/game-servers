@@ -1,7 +1,8 @@
 # shellcheck shell=bash disable=SC2034  # sourced by entrypoint.sh, which uses these
 # Sons of the Forest (Windows server, under Wine).
 #
-# SERVER_NAME, SERVER_PASSWORD, MAX_PLAYERS (8), GAME_MODE (Normal, Hard,
+# SERVER_NAME, SERVER_PASSWORD, OWNERS (Steam IDs, comma-separated: admins),
+# MAX_PLAYERS (8), GAME_MODE (Normal, Hard,
 # HardSurvival, Peaceful, Creative), PORT (8766), QUERY_PORT (27016),
 # BLOBSYNC_PORT (9700). dedicatedserver.cfg is written from these at each
 # start, keeping other keys. Saves are in $DATA_DIR/sotf/Saves.
@@ -12,7 +13,11 @@ source /opt/game-server/games/wine.sh
 
 game_configure() {
 	wine_prepare "$INSTALL_DIR"
+	# Without it the server's self-test writes it and waits for a restart.
+	echo 1326470 >"$INSTALL_DIR/steam_appid.txt"
 	mkdir -p "$DATA_DIR/sotf"
+	# Same for the owners list (Steam IDs, one per line: OWNERS, comma-separated).
+	tr ',' '\n' <<<"${OWNERS:-}" | sed '/^ *$/d' >"$DATA_DIR/sotf/ownerswhitelist.txt"
 	python3 - "$DATA_DIR/sotf/dedicatedserver.cfg" <<'PY'
 import json, os, sys
 path = sys.argv[1]

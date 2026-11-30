@@ -9,7 +9,8 @@ import sys
 
 addr, password, command = sys.argv[1:4]
 host, port = addr.rsplit(":", 1)
-sock = socket.create_connection((host, int(port)), timeout=10)
+# Some servers (ARK under Wine) take several seconds to answer.
+sock = socket.create_connection((host, int(port)), timeout=30)
 
 
 def send(req_id: int, kind: int, body: str) -> None:
