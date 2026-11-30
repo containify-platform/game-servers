@@ -1,0 +1,59 @@
+# game-servers
+
+Steam dedicated servers for [Containify](https://containify.cloud), installed
+with [DepotDownloader](https://github.com/SteamRE/DepotDownloader) instead of
+steamcmd.
+
+One image runs every game: `ghcr.io/containify-platform/game-server`. Set `GAME`
+and mount a volume at `/data`. When the container starts, DepotDownloader
+downloads the game onto the volume (anonymously: these are free dedicated
+server apps), and later starts skip unchanged files. The image holds no Steam
+content.
+
+| `GAME`     | Steam app | Ports                                     |
+| ---------- | --------- | ----------------------------------------- |
+| `valheim`  | 896660    | 2456/udp game, 2457/udp query             |
+| `palworld` | 2394010   | 8211/udp game                             |
+| `rust`     | 258550    | 28015/udp game, 28016/tcp WebRCON         |
+| `cs2`      | 730       | 27015/udp game, 27015/tcp RCON            |
+
+```sh
+docker run -d -e GAME=valheim -e SERVER_PASSWORD=change-me \
+  -v valheim:/data -p 2456:2456/udp ghcr.io/containify-platform/game-server:1
+```
+
+Each game's settings are listed at the top of its script in [games/](games/).
+
+## Common settings
+
+| Variable                | Default  | |
+| ----------------------- | -------- | - |
+| `AUTO_UPDATE`           | `1`      | Check Steam for a new build every `UPDATE_CHECK_MINUTES` and install it: players are warned `UPDATE_WARN_MINUTES` ahead (where the game has a way to tell them), the server is stopped gracefully, updated and started again, all inside the container. |
+| `UPDATE_CHECK_MINUTES`  | `15`     | |
+| `UPDATE_WARN_MINUTES`   | `5`      | |
+| `STEAM_BRANCH`          | `public` | A beta branch, e.g. `staging`, with `STEAM_BRANCH_PASSWORD` if it has one. |
+| `VALIDATE`              | unset    | Set to check every installed file against Steam at start (slow), e.g. to remove mods. |
+| `DATA_DIR`              | `/data`  | The game installs to `$DATA_DIR/server`. |
+
+The container starts as root only to hand `/data` to uid 1000, then runs as
+the `steam` user.
+
+## IPv6
+
+Containify reaches replicas over IPv6, so a server has to listen on `::`.
+Valheim, Palworld and CS2 do. A game that binds IPv4 only can set `RELAY_UDP` /
+`RELAY_TCP` (comma-separated ports) in its script: [relay.py](relay.py) then
+forwards IPv6 on those ports to 127.0.0.1, one upstream socket per player.
+
+## Adding a game
+
+Add `games/<name>.sh`, setting `APP_ID` and defining `game_start` (runs the
+server in the foreground from the install dir). Optional hooks:
+`game_installed` (after each download), `game_configure` (before each start),
+`game_warn <minutes>` and `game_stop <pid>`. See
+[entrypoint.sh](entrypoint.sh).
+
+## Releases
+
+Pushes to `main` publish `:main` and `:sha-<commit>`; a tag `vX.Y.Z` publishes
+`:X.Y.Z` and `:X`. Containify's templates pin an `X.Y.Z` tag.
