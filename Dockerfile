@@ -11,6 +11,8 @@ RUN dpkg --add-architecture i386 \
 	&& apt-get install -y --no-install-recommends \
 		ca-certificates curl jq unzip procps tini gosu \
 		libatomic1 libpulse0 libc6:i386 lib32gcc-s1 lib32stdc++6 libsdl2-2.0-0 \
+		libcurl3t64-gnutls libcurl3t64-gnutls:i386 zlib1g:i386 libncurses6:i386 \
+		xvfb xauth libxi6 libxrandr2 libxcursor1 libglu1-mesa \
 		python3 \
 	&& rm -rf /var/lib/apt/lists/*
 

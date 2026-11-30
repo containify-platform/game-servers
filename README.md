@@ -10,12 +10,18 @@ downloads the game onto the volume (anonymously: these are free dedicated
 server apps), and later starts skip unchanged files. The image holds no Steam
 content.
 
-| `GAME`     | Steam app | Ports                                     |
-| ---------- | --------- | ----------------------------------------- |
-| `valheim`  | 896660    | 2456/udp game, 2457/udp query             |
-| `palworld` | 2394010   | 8211/udp game                             |
-| `rust`     | 258550    | 28015/udp game, 28016/tcp WebRCON         |
-| `cs2`      | 730       | 27015/udp game, 27015/tcp RCON            |
+| `GAME`       | Steam app | Ports                                                  |
+| ------------ | --------- | ------------------------------------------------------ |
+| `valheim`    | 896660    | 2456/udp game, 2457/udp query                          |
+| `palworld`   | 2394010   | 8211/udp game                                          |
+| `rust`       | 258550    | 28015/udp game, 28016/tcp WebRCON                      |
+| `cs2`        | 730       | 27015/udp game, 27015/tcp RCON                         |
+| `corekeeper` | 1963720   | Steam relay (Game ID); `PORT`/udp for direct joins     |
+| `unturned`   | 1110390   | Steam relay (server code, Fake IP); 27015-27016/udp    |
+| `dst`        | 343050    | 10999/udp (one shard, no caves)                        |
+| `gmod`       | 4020      | 27015/udp game, 27015/tcp RCON (x86-64 branch)         |
+| `tf2`        | 232250    | 27015/udp game, 27015/tcp RCON                         |
+| `l4d2`       | 222860    | 27015/udp game, 27015/tcp RCON                         |
 
 ```sh
 docker run -d -e GAME=valheim -e SERVER_PASSWORD=change-me \

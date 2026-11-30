@@ -1,0 +1,35 @@
+# shellcheck shell=bash disable=SC2034  # sourced by entrypoint.sh, which uses these
+# Core Keeper: the server's ARGUMENTS.txt lists every option.
+#
+# WORLD_NAME, WORLD_SEED (first start only), WORLD_MODE (Normal, Hard,
+# Creative, Casual), MAX_PLAYERS (8), PORT (direct connections and crossplay;
+# unset = Steam relay only), SERVER_PASSWORD (direct connections only; the Game
+# ID needs none), GAME_ID (15-28 characters, no Y, y, x, 0 or O; random when
+# unset, then kept), EXTRA_ARGS.
+APP_ID=1963720
+BACKUP_PATHS="../saves"
+
+game_start() {
+	local args=(-batchmode -logfile -
+		-datapath "$DATA_DIR/saves"
+		-world 0
+		-worldname "${WORLD_NAME:-Core Keeper on Containify}"
+		-worldmode "${WORLD_MODE:-Normal}"
+		-maxplayers "${MAX_PLAYERS:-8}")
+	if [ -n "${WORLD_SEED:-}" ]; then args+=(-worldseed "$WORLD_SEED"); fi
+	if [ -n "${GAME_ID:-}" ]; then args+=(-gameid "$GAME_ID"); fi
+	if [ -n "${PORT:-}" ]; then args+=(-port "$PORT"); fi
+	if [ -n "${SERVER_PASSWORD:-}" ]; then args+=(-password "$SERVER_PASSWORD"); fi
+	# shellcheck disable=SC2206
+	args+=(${EXTRA_ARGS:-})
+	rm -f GameInfo.txt /tmp/.X99-lock
+	# Unity wants a display, even headless.
+	Xvfb :99 -screen 0 1x1x24 -nolisten tcp >/dev/null 2>&1 &
+	# The Game ID is in GameInfo.txt once the world is up.
+	(for _ in $(seq 1 600); do
+		if [ -s GameInfo.txt ]; then echo "[game-server] $(tr '\n' ' ' <GameInfo.txt)"; break; fi
+		sleep 1
+	done) &
+	export DISPLAY=:99 LD_LIBRARY_PATH="$INSTALL_DIR/linux64:${LD_LIBRARY_PATH:-}"
+	exec ./CoreKeeperServer "${args[@]}"
+}
