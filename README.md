@@ -22,6 +22,7 @@ content.
 | `gmod`       | 4020      | 27015/udp game, 27015/tcp RCON (x86-64 branch)         |
 | `tf2`        | 232250    | 27015/udp game, 27015/tcp RCON                         |
 | `soulmask`   | 3017300   | 8777/udp game, 27015/udp query                         |
+| `satisfactory` | 1690800 | 7777/udp game + 7777/tcp API, 8888/tcp reliable (`RELIABLE_PUBLIC_PORT`) |
 
 Windows-only servers run under Wine, in the `-wine` image
 (`ghcr.io/containify-platform/game-server:1-wine`):
