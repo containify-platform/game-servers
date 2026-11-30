@@ -20,7 +20,10 @@ game_start() {
 	# The server makes a new Game ID each start unless it's given one.
 	local id="${GAME_ID:-}"
 	if [ -z "$id" ]; then
-		[ -s "$DATA_DIR/.gameid" ] || tr -dc 'A-NP-Za-wz1-9' </dev/urandom | head -c 28 >"$DATA_DIR/.gameid"
+		if [ ! -s "$DATA_DIR/.gameid" ]; then
+			# tr stops on SIGPIPE once head has 28 characters.
+			{ LC_ALL=C tr -dc 'A-NP-XZa-wz1-9' </dev/urandom | head -c 28 || true; } >"$DATA_DIR/.gameid"
+		fi
 		id="$(cat "$DATA_DIR/.gameid")"
 	fi
 	args+=(-gameid "$id")
