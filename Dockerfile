@@ -29,8 +29,7 @@ ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 \
 	TINI_SUBREAPER=1 \
 	DATA_DIR=/data \
 	AUTO_UPDATE=1 \
-	UPDATE_CHECK_MINUTES=15 \
-	STEAM_BRANCH=public
+	UPDATE_CHECK_MINUTES=15
 
 COPY entrypoint.sh /opt/game-server/
 COPY games/ /opt/game-server/games/

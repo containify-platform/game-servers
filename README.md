@@ -37,7 +37,7 @@ Each game's settings are listed at the top of its script in [games/](games/).
 | `AUTO_UPDATE`           | `1`      | Check Steam for a new build every `UPDATE_CHECK_MINUTES` and install it: players are warned `UPDATE_WARN_MINUTES` ahead (where the game has a way to tell them), the server is stopped gracefully, updated and started again, all inside the container. |
 | `UPDATE_CHECK_MINUTES`  | `15`     | |
 | `UPDATE_WARN_MINUTES`   | `5`      | |
-| `STEAM_BRANCH`          | `public` | A beta branch, e.g. `staging`, with `STEAM_BRANCH_PASSWORD` if it has one. |
+| `STEAM_BRANCH`          | `public` (`x86-64` for gmod) | A beta branch, e.g. `staging`, with `STEAM_BRANCH_PASSWORD` if it has one. |
 | `VALIDATE`              | unset    | Set to check every installed file against Steam at start (slow), e.g. to remove mods. |
 | `DATA_DIR`              | `/data`  | The game installs to `$DATA_DIR/server`. |
 
