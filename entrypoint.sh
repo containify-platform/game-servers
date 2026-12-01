@@ -145,14 +145,24 @@ start() {
 	set +m
 }
 
+# When the stop under way must be done (epoch seconds); stop sets it.
+STOP_DEADLINE=0
+# Whether the stop under way still has time; game_stop hooks wait with it.
+stop_left() { [ "$(date +%s)" -lt "$STOP_DEADLINE" ]; }
+
+# stop [seconds]: stop the game gracefully, killing it once the seconds are
+# up (STOP_TIMEOUT, the game's own default, unless given). game_stop and the
+# wait after it share them.
 stop() {
 	[ -n "$GAME_PID" ] && kill -0 "$GAME_PID" 2>/dev/null || return 0
-	log "Stopping $GAME"
+	local budget="${1:-${STOP_TIMEOUT:-60}}"
+	STOP_DEADLINE=$(($(date +%s) + budget))
+	log "Stopping $GAME (up to ${budget}s)"
 	if declare -F game_stop >/dev/null; then game_stop "$GAME_PID" || true; fi
 	# The game runs in a subshell; signal the server itself too.
 	pkill -INT -P "$GAME_PID" 2>/dev/null || true
 	kill -INT "$GAME_PID" 2>/dev/null || true
-	for _ in $(seq 1 "${STOP_TIMEOUT:-60}"); do
+	while stop_left; do
 		kill -0 "$GAME_PID" 2>/dev/null || break
 		sleep 1
 	done
@@ -162,8 +172,15 @@ stop() {
 	GAME_PID=""
 }
 
+# The container is being stopped. On Containify, CONTAINIFY_STOP_TIMEOUT is
+# how long it has before it's killed (the app's stop timeout): use all of it
+# but a few seconds to exit in, whatever the game's STOP_TIMEOUT says.
 shutdown() {
-	stop
+	local budget="${STOP_TIMEOUT:-60}" limit="${CONTAINIFY_STOP_TIMEOUT:-}"
+	if [[ "$limit" =~ ^[0-9]+$ ]] && [ "$limit" -gt 0 ]; then
+		budget=$((limit > 10 ? limit - 5 : (limit + 1) / 2))
+	fi
+	stop "$budget"
 	exit 0
 }
 trap shutdown TERM INT

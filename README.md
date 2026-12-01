@@ -56,6 +56,8 @@ Each game's settings are listed at the top of its script in [games/](games/).
 | `STEAM_BRANCH`          | `public` (`x86-64` for gmod) | A beta branch, e.g. `staging`, with `STEAM_BRANCH_PASSWORD` if it has one. |
 | `VALIDATE`              | unset    | Set to check every installed file against Steam at start (slow), e.g. to remove mods. |
 | `DATA_DIR`              | `/data`  | The game installs to `$DATA_DIR/server`. |
+| `STOP_TIMEOUT`          | per game (`60` by default) | Seconds a graceful stop (saving the world) may take before the server is killed, for updates and for stops without `CONTAINIFY_STOP_TIMEOUT`. |
+| `CONTAINIFY_STOP_TIMEOUT` | set by Containify | The app's stop timeout: when the container is stopped, the server gets all of it but 5 seconds to save and exit. Raise the app's stop timeout for a big world. Elsewhere, match your `docker stop -t`. |
 
 Servers must be 64-bit: Containify's microVM kernel doesn't run 32-bit
 binaries (which rules out Left 4 Dead 2's srcds, for one).

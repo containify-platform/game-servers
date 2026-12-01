@@ -49,6 +49,6 @@ wine_exec() {
 # stop would also hit and which takes the server down unsaved.
 game_stop() {
 	kill -INT "$1" 2>/dev/null || return 0
-	for _ in $(seq 1 "${STOP_TIMEOUT:-60}"); do kill -0 "$1" 2>/dev/null || return 0; sleep 1; done
+	while stop_left; do kill -0 "$1" 2>/dev/null || return 0; sleep 1; done
 	return 1
 }
